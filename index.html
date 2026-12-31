@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Segmentation loss playground</title>
+<meta name="description" content="Paint a mistake on a cat and see which pixels each segmentation loss pushes, and how hard. Runs entirely in your browser.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%232b1a6b'/><path d='M7 5l7 6h4l7-6v14a9 8 0 0 1-18 0z' fill='%23f6a945'/></svg>">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.6/dist/katex.min.css" integrity="sha384-BEr4uE5jhhMZajMxrUuiDsUH3oYU4Sa5CAHJFgwRcgDPPGPQYWen85GahgSWzGOr" crossorigin="anonymous">
+<link rel="stylesheet" href="./style.css">
+<script id="katex" async src="https://cdn.jsdelivr.net/npm/katex@0.19.6/dist/katex.min.js" integrity="sha384-XiaKOUE+Icv8TQR/khDY2VqGlKBvSNShT4Fj7d5e+K0XvRjP1jhIpNN18oG+Vvd/" crossorigin="anonymous"></script>
+<script type="module" src="./src/app.js"></script>
+</head>
+<body>
+<main>
+<section class="band play"><div class="in">
+  <header>
+    <h1>Segmentation loss playground</h1>
+    <p>Pick a loss, paint a mistake, and see which pixels training would push, and how hard.</p>
+  </header>
+
+  <div class="row" id="losses" role="group" aria-label="Loss"></div>
+  <p id="msg" role="status"></p>
+
+  <div class="panels">
+    <div>
+      <div class="top">
+        <h2>Prediction</h2>
+        <span class="seg" role="group" aria-label="What to show on the picture"><button data-view="masks">Masks</button><button data-view="p">Probability</button></span>
+      </div>
+      <div class="paper"><canvas id="picture" class="paint" tabindex="0" role="img" aria-label="The picture with both masks. Drag to paint. Arrow keys move the chosen mask."></canvas></div>
+      <div class="keys" id="maskKeys">
+        <span><i style="background:var(--truth)"></i>Missed</span>
+        <span><i style="background:var(--pred)"></i>Extra</span>
+        <span><i class="ring" style="border-color:var(--truth)"></i>Truth outline</span>
+        <span><i class="ring" style="border-color:var(--pred)"></i>Prediction outline</span>
+      </div>
+      <div class="keys" id="pKeys" hidden><span>p = 0</span><i class="ramp p"></i><span>1</span></div>
+    </div>
+    <div>
+      <div class="top">
+        <h2><span id="lossName"></span> <output id="value"></output></h2>
+        <span class="seg" role="group" aria-label="Which gradient to show"><button data-grad="z">On the logit</button><button data-grad="p">On p</button></span>
+      </div>
+      <div class="paper"><canvas id="heat" tabindex="0" role="img" aria-label="Gradient heatmap. Arrow keys move the pixel reader."></canvas></div>
+      <div class="scale">
+        <i class="ramp g"></i>
+        <span id="lo"></span><span>0</span><span id="hi"></span>
+        <span>training raises p</span><span></span><span>training lowers p</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="panels under">
+    <div>
+      <div class="row" id="examples" role="group" aria-label="Example predictions"></div>
+      <div class="row">
+        <span class="seg" role="group" aria-label="Which mask to paint"><button data-who="P">Prediction</button><button data-who="T">Truth</button></span>
+        <span class="seg" role="group" aria-label="Brush"><button data-brush="1">Paint</button><button data-brush="0">Erase</button></span>
+        <button id="undo">Undo</button>
+        <label>Brush size <input id="size" type="range" min="1" max="24" value="7"></label>
+        <label>Confidence <input id="confidence" type="range" min="0.05" max="2" step="0.05" value="0.5" aria-describedby="confidenceNote"></label>
+      </div>
+      <p class="note" id="confidenceNote">Confidence sets how fast p moves from 0 to 1 across the outline.</p>
+    </div>
+    <div>
+      <div class="row" id="params"></div>
+      <h3>Where the push goes</h3>
+      <div id="share"></div>
+      <p class="note" id="pixel">Point at the heatmap to read one pixel.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band notes"><div class="in">
+  <div>
+    <h2 id="noteName"></h2>
+    <p id="what"></p>
+    <div class="eq" id="formula"></div>
+    <div id="gradientBox"><h3>Gradient</h3><div class="eq" id="gradient"></div></div>
+    <h3>What to look for</h3>
+    <p id="look"></p>
+  </div>
+  <div>
+    <h3>Use it</h3><ul id="use"></ul>
+    <h3>Watch out</h3><ul id="watch"></ul>
+    <h3>Symbols</h3>
+    <p>For pixel i: p is the predicted probability, t is the truth (0 or 1) and z is the logit, with p = sigmoid(z). N is the number of pixels. TP = Σpt, FP = Σp(1−t), FN = Σ(1−p)t. ε is a small constant that avoids dividing by zero.</p>
+  </div>
+</div></section>
+</main>
+</body>
+</html>
