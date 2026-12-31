@@ -36,11 +36,7 @@ export function drawCat(scale = 4) {
   g.scale(scale, scale);
   const FUR = "#f6a945", DARK = "#c96f1d", CREAM = "#ffe7c2", LINE = "#4a2a1a";
 
-  g.fillStyle = "#cfe9e4"; g.fillRect(0, 0, CAT_W, CAT_H);
-  g.fillStyle = "#fff6dc"; g.beginPath(); g.roundRect(176, 16, 58, 62, 4); g.fill();
-  g.fillStyle = "#9fd3ec"; g.fillRect(181, 21, 22.5, 52); g.fillRect(206.5, 21, 22.5, 52);
-  g.fillStyle = "#e7c9a0"; g.fillRect(0, 158, CAT_W, 34);
-  g.fillStyle = "#d9b586"; g.fillRect(0, 158, CAT_W, 2.5);
+  g.fillStyle = "#dfe5e8"; g.fillRect(0, 0, CAT_W, CAT_H);
 
   g.fillStyle = g.strokeStyle = FUR; silhouette(g);
 
@@ -87,12 +83,15 @@ export const CAT = rasterize((g) => silhouette(g));
 const NO_TAIL = rasterize((g) => silhouette(g, false));
 const DOT = rasterize((g) => { g.beginPath(); g.arc(228, 100, 5, 0, 7); g.fill(); });
 
+/** Object classes in the picture. A mask holds 0 for background, 1 for the first class, 2 for the second, ... */
+export const CLASSES = [{ name: "Cat", colour: "#ffffff" }];
+
 /** Example predictions for the cat: id -> [label, function that makes the mask]. */
 export const EXAMPLES = {
-  tail: ["Missing tail", () => grown(NO_TAIL, 0)],
-  close: ["Close match", () => grown(CAT, 0)],
-  dot: ["Stray dot", () => grown(CAT, 0).map((v, i) => v | DOT[i])],
+  tail: ["Missing part", () => grown(NO_TAIL, 0)],
+  close: ["Good match", () => grown(CAT, 0)],
+  dot: ["Isolated false positive", () => grown(CAT, 0).map((v, i) => v | DOT[i])],
   shift: ["Shifted", () => moved(CAT, 8, 5, CAT_W, CAT_H)],
-  fat: ["Too fat", () => grown(CAT, 5)],
-  empty: ["Empty", () => new Uint8Array(CAT_W * CAT_H)],
+  fat: ["Oversegmented", () => grown(CAT, 5)],
+  empty: ["Empty prediction", () => new Uint8Array(CAT_W * CAT_H)],
 };

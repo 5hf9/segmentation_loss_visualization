@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { boundaryMap, insideDistance, moved } from "../src/geometry.js";
+import { boundaryMap, insideDistance, moved, squaredDistance } from "../src/geometry.js";
 import { toLogits, toProbabilities, toLogitGradient } from "../src/soften.js";
 import { combine } from "../src/combine.js";
 import { bce } from "../src/losses/bce.js";
@@ -50,4 +50,29 @@ test("heatmap scale ignores a few extreme pixels, and copes with all zeros", () 
   assert.equal(scaleLimit(new Float64Array(10)), 0);
   assert.equal(sci(0.0000213), "2.1e−5");
   assert.equal(sci(-0.25), "−0.25");
+});
+
+test("heatmap scale is the exact 99.5th percentile", () => {
+  let seed = 1;
+  const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (const n of [1, 2, 50, 4999]) {
+    const grad = Float64Array.from({ length: n }, () => (random() < 0.3 ? 0 : random() - 0.5));
+    const sorted = Float64Array.from(grad, Math.abs).sort();
+    const cut = sorted[Math.floor((n - 1) * 0.995)];
+    assert.equal(scaleLimit(grad), cut || sorted[n - 1]);
+  }
+});
+
+test("distances match brute force on random masks, including empty and full ones", () => {
+  let seed = 7;
+  const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (const [w, h, share] of [[9, 7, 0.1], [7, 9, 0.5], [1, 8, 0.3], [8, 1, 0.3], [6, 6, 1]]) {
+    const mask = Uint8Array.from({ length: w * h }, () => (random() < share ? 1 : 0));
+    squaredDistance(mask, w, h).forEach((d, i) => {
+      let best = Infinity;
+      mask.forEach((v, j) => { if (v) best = Math.min(best, ((i % w) - (j % w)) ** 2 + (((i / w) | 0) - ((j / w) | 0)) ** 2); });
+      if (best < Infinity) assert.equal(d, best);
+    });
+  }
+  assert.ok(squaredDistance(new Uint8Array(12), 4, 3).every((d) => d >= 1e19 && Number.isFinite(d)));
 });

@@ -4,9 +4,12 @@ import { insideDistance } from "./geometry.js";
 const Z_LIMIT = 10;
 const P_MIN = 1e-6;
 
-/** mask -> logits: zero on the outline, growing with distance from it. */
-export const toLogits = (mask, w, h, confidence) =>
-  insideDistance(mask, w, h).map((d) => Math.max(-Z_LIMIT, Math.min(Z_LIMIT, confidence * d)));
+/** mask -> logits: zero on the outline, growing with distance from it. `sharpness` is logits per pixel. */
+export function toLogits(mask, w, h, sharpness) {
+  const z = insideDistance(mask, w, h);
+  for (let i = 0; i < z.length; i++) z[i] = Math.max(-Z_LIMIT, Math.min(Z_LIMIT, sharpness * z[i]));
+  return z;
+}
 
 /** logits -> probabilities, kept a hair away from 0 and 1 so that log(p) is finite. */
 export const toProbabilities = (z) => z.map((v) => keepInside(1 / (1 + Math.exp(-v))));

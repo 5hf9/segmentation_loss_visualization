@@ -1,22 +1,27 @@
 // The list of losses the page offers, with their parameters.
+// To add one: an entry here, src/losses/<id>.js, an entry in src/content.js, and its formula in
+// tools/make_fixtures.py. The menu, sliders and tests pick it up from there.
 // A parameter with min/max gets a slider; one without is a fixed constant.
 import { NotBuilt } from "./losses/not-built.js";
 
 const eps = (value) => ({ value, symbol: "ε" });
 
+/** Loss families, in menu order (Ma, 2020, https://arxiv.org/abs/2005.13449). Empty ones are not shown. */
+export const GROUPS = ["Distribution", "Region", "Boundary", "Compound"];
+
 const LIST = [
-  { id: "bce", name: "Cross entropy", params: {} },
-  { id: "dice", name: "Dice", params: { eps: eps(1) } },
-  { id: "tversky", name: "Tversky", params: {
-    alpha: { value: 0.3, symbol: "α", label: "price of extras", min: 0, max: 1, step: 0.05 },
-    beta: { value: 0.7, symbol: "β", label: "price of misses", min: 0, max: 1, step: 0.05 },
+  { id: "bce", group: "Distribution", name: "Cross entropy", params: {} },
+  { id: "dice", group: "Region", name: "Dice", params: { eps: eps(1) } },
+  { id: "tversky", group: "Region", name: "Tversky", params: {
+    alpha: { value: 0.3, symbol: "α", label: "FP weight", min: 0, max: 1, step: 0.05 },
+    beta: { value: 0.7, symbol: "β", label: "FN weight", min: 0, max: 1, step: 0.05 },
     eps: eps(0.5) } },
-  { id: "f1", name: "F1", params: {} },
-  { id: "iou", name: "IoU", params: { eps: eps(1) } },
-  { id: "focal", name: "Focal", params: {
-    alpha: { value: 0.25, symbol: "α", label: "weight of the object", min: 0, max: 1, step: 0.05 },
-    gamma: { value: 2, symbol: "γ", label: "focus on hard pixels", min: 0, max: 5, step: 0.25 } } },
-  { id: "boundary", name: "Boundary", params: {} },
+  { id: "f1", group: "Region", name: "F1", params: {} },
+  { id: "iou", group: "Region", name: "IoU", params: { eps: eps(1) } },
+  { id: "focal", group: "Distribution", name: "Focal", params: {
+    alpha: { value: 0.25, symbol: "α", label: "object weight", min: 0, max: 1, step: 0.05 },
+    gamma: { value: 2, symbol: "γ", label: "focusing", min: 0, max: 5, step: 0.25 } } },
+  { id: "boundary", group: "Boundary", name: "Boundary", params: {} },
 ];
 
 export const defaults = (loss) => Object.fromEntries(Object.entries(loss.params).map(([k, v]) => [k, v.value]));

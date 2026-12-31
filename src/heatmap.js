@@ -3,14 +3,36 @@
 //   positive gradient -> training LOWERS p here -> orange
 const UP = [0, 138, 126], ZERO = [239, 239, 239], DOWN = [217, 84, 11];
 
+// The k-th smallest value (Hoare's selection). Reorders `a`. Much faster than sorting all of it.
+function kthSmallest(a, k) {
+  let low = 0, high = a.length - 1;
+  while (low < high) {
+    const pivot = a[(low + high) >> 1];
+    let i = low, j = high;
+    while (i <= j) {
+      while (a[i] < pivot) i++;
+      while (a[j] > pivot) j--;
+      if (i <= j) { const x = a[i]; a[i++] = a[j]; a[j--] = x; }
+    }
+    if (k <= j) high = j;
+    else if (k >= i) low = i;
+    else break;
+  }
+  return a[k];
+}
+
 /**
  * The gradient size that gets the full colour: the 99.5th percentile of |grad|.
  * The plain maximum would let one extreme pixel wash out all the others.
  */
 export function scaleLimit(grad) {
-  const size = Float64Array.from(grad, Math.abs).sort();
-  const cut = size[Math.floor((size.length - 1) * 0.995)];
-  return cut > 0 ? cut : size[size.length - 1] || 0;
+  const size = new Float64Array(grad.length);
+  let largest = 0;
+  for (let i = 0; i < size.length; i++) {
+    size[i] = Math.abs(grad[i]);
+    if (size[i] > largest) largest = size[i];
+  }
+  return kthSmallest(size, Math.floor((size.length - 1) * 0.995)) || largest;
 }
 
 /** Colours for a w × h gradient, as ImageData ready for putImageData(). */

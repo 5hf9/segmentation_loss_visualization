@@ -1,8 +1,10 @@
-# Segmentation loss playground
+# Segmentation loss visualization
 
-Paint a mistake on a cat and see which pixels each segmentation loss pushes, and how hard.
+Interactive gradient heatmaps for segmentation loss functions.
 
-Everything runs in the browser. There is no server and no build step.
+https://5hf9.github.io/segmentation_loss_visualization/
+
+Static site. All computation runs in the browser.
 
 ## Run it
 
@@ -35,16 +37,16 @@ Then open http://localhost:8000/segmentation_loss_visualization/. That is the sa
    node --test --watch --test-name-pattern=tversky
    ```
 
-5. Reload the page. The button switches on by itself.
+5. Reload the page. The loss becomes selectable in the menu.
 6. Add your gradient equation to `src/content.js`, and the page shows it under the formula.
 
 The value and the gradient have separate tests, so you can finish the value first. The gradient is checked against a numerical estimate and against PyTorch.
 
 ## How it works
 
-1. The painted prediction becomes logits: `z = confidence × distance to the outline`, then `p = sigmoid(z)`.
-2. The loss returns its value and dL/dp.
-3. The chain rule gives the gradient on the logit: `dL/dz = dL/dp · p(1 − p)`. This is what a network receives.
-4. The heatmap colours it. Teal means training raises p there; orange means it lowers p.
+1. The prediction mask becomes logits: `z = 0.5 × distance to the mask edge`, in pixels, then `p = sigmoid(z)`.
+2. The loss returns its value and `dL/dp`.
+3. The chain rule gives the logit gradient: `dL/dz = dL/dp · p(1 − p)`.
+4. The heatmap shows either gradient. Teal: gradient descent increases p. Orange: it decreases p.
 
 `test/fixtures.json` holds the PyTorch reference values. Rebuild it with `python3 tools/make_fixtures.py` (needs PyTorch and NumPy).
