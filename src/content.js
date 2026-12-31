@@ -16,7 +16,7 @@ export const CONTENT = {
     what: "Scores the overlap between prediction and truth over the whole image, instead of pixel by pixel.",
     formula: String.raw`L = 1 - \frac{2\sum_i p_i t_i + \varepsilon}{\sum_i p_i + \sum_i t_i + \varepsilon}`,
     plain: "L = 1 − (2·Σpt + ε) / (Σp + Σt + ε)",
-    gradient: "",
+    gradient: String.raw`\frac{\partial L}{\partial p_i} = -\frac{2 t_i B - A}{B^2} \qquad \begin{aligned} A &= 2\textstyle\sum_j p_j t_j + \varepsilon \\ B &= \textstyle\sum_j p_j + \sum_j t_j + \varepsilon \end{aligned}`,
     use: ["When the object is small compared with the background.", "When you will report the Dice score anyway."],
     watch: ["With an empty truth, ε decides the loss. Think about how your data handles empty images.", "Training can be less steady than with cross entropy, which is why the two are often added together.", "Some libraries square p and t in the denominator. This page does not."],
     look: "Compare the two gradient views on a missing part. The logit view goes quiet where the model is confidently wrong.",

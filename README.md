@@ -17,7 +17,7 @@ Then open http://localhost:8000/segmentation_loss_visualization/. That is the sa
 | Loss | File | Status |
 |---|---|---|
 | Cross entropy | `src/losses/bce.js` | done |
-| Dice | `src/losses/dice.js` | to do |
+| Dice | `src/losses/dice.js` | done |
 | Tversky | `src/losses/tversky.js` | to do |
 | F1 | `src/losses/f1.js` | to do |
 | IoU | `src/losses/iou.js` | to do |
@@ -32,7 +32,7 @@ Then open http://localhost:8000/segmentation_loss_visualization/. That is the sa
 4. Run its tests, and leave them running while you work:
 
    ```bash
-   node --test --watch --test-name-pattern=dice
+   node --test --watch --test-name-pattern=tversky
    ```
 
 5. Reload the page. The button switches on by itself.

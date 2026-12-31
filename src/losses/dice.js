@@ -1,26 +1,29 @@
-import { NotBuilt } from "./not-built.js";
-
 /**
  * Soft Dice loss.
  *
- *   L = 1 − (2·TP + ε) / (Σp + Σt + ε)        TP = Σ p·t
+ *   L = 1 − A / B        A = 2·Σ p·t + ε        B = Σp + Σt + ε
  *
- * Read bce.js first: the inputs and the output are the same.
+ * Inputs and output are the same as in bce.js.
  *
- * What is new here: p[i] appears in the top AND the bottom of the fraction, and both are sums
- * over the whole image. So you need two loops: one for the sums, one for the gradient.
- *
- * On paper, before you code:
- *   1. Call the top A and the bottom B. What is dA/dp[i]? What is dB/dp[i]?
- *   2. Put them into the quotient rule.
- *   3. Check the sign: where t = 1, should raising p[i] raise the loss or lower it?
+ * The derivative, from the quotient rule:
+ *   dA/dp[i] = 2·t[i]        dB/dp[i] = 1        (ε is a constant, so it drops out)
+ *   dL/dp[i] = −(2·t[i]·B − A) / B²
+ * A and B are sums over the whole image, so they must be complete before the gradient loop starts.
  */
 export function dice(p, t, { params }) {
-  const { eps } = params;
+  const n = p.length;
+  const grad = new Float64Array(n);
+  let a = params.eps;
+  let b = params.eps;
 
-  // TODO: 1. loop once to get TP, Σp and Σt
-  //       2. compute the value       (its test can pass before the gradient is done)
-  //       3. loop again to fill grad
+  for (let i = 0; i < n; i++) {
+    a += 2 * p[i] * t[i];
+    b += p[i] + t[i];
+  }
 
-  throw new NotBuilt("dice"); // delete this line when you start
+  for (let i = 0; i < n; i++) {
+    grad[i] = -(2 * t[i] * b - a) / (b * b);
+  }
+
+  return { value: 1 - a / b, grad };
 }
